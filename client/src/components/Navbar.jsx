@@ -1,14 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import { Link, useLocation} from "react-router-dom";
 import {assets} from '../assets/assets'
-import { useClerk, useUser,UserButton} from "@clerk/clerk-react";
-
-const BookIcon = () => (
- <svg className="w-4 h-4 text-gray-700" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height=
- "24" fill="none" viewBox="0 0 24 24">
- <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 19V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v13H7a2 2 0 0 0-2 2Zm00a2 2 0 0 0 2 2h12M9 3v14m7 0v4"/>
- </svg>
-)
+import { AppContext } from "../context/AppContext";
 
 const Navbar = () => {
     const navLinks = [
@@ -19,10 +12,9 @@ const Navbar = () => {
     ];
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const {openSignIn} = useClerk()
-    const {user} = useUser()
-    const navigate = useNavigate()
     const location = useLocation()
+    
+    const {user,navigate,token,isOwner,setToken,setUsers,setShowHotelReg} = useContext(AppContext)
     
     useEffect(() => {
         if(location.pathname !== "/"){
@@ -56,32 +48,47 @@ const Navbar = () => {
                             <div className={`${isScrolled ? "bg-gray-700" : "bg-white"} h-0.5 w-0 group-hover:w-full transition-all duration-300`} />
                         </a>
                     ))}
-                    <button className={`border px-4 py-1 text-sm font-light rounded-full cursor-pointer ${isScrolled ? 'text-black' : 'text-white'} transition-all`}  onClick={() => navigate('/owner')}>
-                        Dashboard
+                    {
+                        user && 
+                         <button className={`border px-4 py-1 text-sm font-light rounded-full cursor-pointer ${isScrolled ? 'text-black' : 'text-white'} transition-all`}  onClick={() =>  isOwner ? navigate('/owner') : setShowHotelReg(true)}>
+                        {isOwner ?  'Dashboard' : 'List Your Hotel'}
                     </button>
+
+                    }
                 </div>
 
                 {/* Desktop Right */}
                 <div className="hidden md:flex items-center gap-4">
+                    {
+                        token ?
+                        <>
+                        <p className="text-sm text-white ">{user.username}</p>
+                        <img src={`http://localhost:5000/${user?.image}` || assets.userIcon} alt="user" className={`h-8 w-8 rounded-full ${isScrolled && 'invert'}`} />
+                        <button onClick={() => {
+                            setToken(null);
+                            setUsers(null);
+                            localStorage.removeItem("token");
+                            localStorage.removeItem("user");
+                            navigate("/sign-in");
+                        }} className="bg-black text-white cursor-pointer px-8 py-2.5 rounded-full ml-4 transition-all duration-500">
+                            Logout
+                        </button>
+                         </>
+                          : 
+                          <>
                        <img src={assets.searchIcon} alt="search" className={`${isScrolled && 'invert'} h-7 transition-all duration-500 cursor-pointer`}/>
-                       {user ? (<UserButton>
-                        <UserButton.MenuItems>
-                           <UserButton.Action label="My Bookings" labelIcon={<BookIcon/>} onClick={() => navigate('/my-bookings') }/>
-                        </UserButton.MenuItems>
-                       </UserButton>) : (<button onClick={openSignIn} className="bg-black text-white px-8 py-2.5 rounded-full ml-4 transition-all duration-500">
-                        Login
-                    </button>)
+                     <Link to="/sign-in"><button  className="bg-black text-white cursor-pointer px-8 py-2.5 rounded-full ml-4 transition-all duration-500">
+                        Sign Up
+                    </button>
+                    </Link>
+                          </>
                     }
+
                 </div>
 
                 {/* Mobile Menu Button */}
                 <div className="flex items-center gap-3 md:hidden">
-                                    {user && <UserButton>
-                        <UserButton.MenuItems>
-                           <UserButton.Action label="My Bookings" labelIcon={<BookIcon/>} onClick={() => navigate('/my-bookings') }/>
-                        </UserButton.MenuItems>
-                       </UserButton>}
-
+                {/* navigate to my bookings page */}
                 <img onClick={() => setIsMenuOpen(!isMenuOpen)} src={assets.menuIcon} alt="" className={`${isScrolled && 'invert'} h-4 cursor-pointer`}/>
                 </div>
 
@@ -97,13 +104,38 @@ const Navbar = () => {
                         </a>
                     ))}
 
-                   {user && <button className="border px-4 py-1 text-sm font-light rounded-full cursor-pointer transition-all" onClick={() => navigate('/owner')}>
-                        Dashboard
+                   {user && <button className="border px-4 py-1 text-sm font-light rounded-full cursor-pointer transition-all" onClick={() =>  isOwner ? navigate('/owner') : setShowHotelReg(true)}>
+                    {isOwner ?  'Dashboard' : 'List Your Hotel'}
                     </button>}
 
-                   {!user && <button onClick={openSignIn} className="bg-black text-white px-8 py-2.5 rounded-full transition-all duration-500">
-                        Login
-                    </button>}
+                    <div className="md:flex items-center justify-center ">
+                    {
+                        token ?
+                        <>
+                        <p className="text-sm text-black text-center mb-2">{user.username}</p>
+                        <img src={`http://localhost:5000/${user?.image}` || assets.userIcon} alt="user" className={`h-8 w-8 m-auto mb-2 rounded-full ${isScrolled && 'invert'}`} />
+                        <button onClick={() => {
+                            setToken(null);
+                            setUsers(null);
+                            localStorage.removeItem("token");
+                            localStorage.removeItem("user");
+                            navigate("/sign-in");
+                        }} className="bg-black text-white cursor-pointer px-8 py-2.5 rounded-full ml-4 transition-all duration-500">
+                            Logout
+                        </button>
+                         </>
+                          : 
+                          <>
+                       <img src={assets.searchIcon} alt="search" className={`${isScrolled && 'invert'} h-7 transition-all m-auto duration-500 cursor-pointer`}/>
+                     <Link to="/sign-in"><button  className="bg-black text-white cursor-pointer px-8 py-2.5 rounded-full ml-4 transition-all duration-500">
+                        Sign Up
+                    </button>
+                    </Link>
+                          </>
+                    }
+
+                </div>
+
                 </div>
             </nav>
         

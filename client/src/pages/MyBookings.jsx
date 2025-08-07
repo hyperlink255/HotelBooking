@@ -1,8 +1,53 @@
-import React, { useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import Title from '../components/Title'
-import { assets, userBookingsDummyData } from '../assets/assets'
+import { assets,} from '../assets/assets'
+import { AppContext } from '../context/AppContext'
+import toast from 'react-hot-toast'
 const MyBookings = () => {
-    const [bookings,setBookings] = useState(userBookingsDummyData)
+    const {axios,token,user} = useContext(AppContext)
+    const [bookings,setBookings] = useState([])
+
+    const fetchUserBookings = async () => {
+        try{
+          const res = await axios.get('/api/bookings/user', {
+            headers:{
+               Authorization : `Bearer ${token}`
+          }
+        })
+        if(res.status === 200){
+            setBookings(res.data.bookings)
+        }else{
+            toast.error(res.data.message)
+        }
+        }catch(error){
+             toast.error(error.message)
+        }
+    }
+    const handlePayment = async (bookingId) => {
+        console.log(bookingId)
+         try{
+           const res = await axios.post('/api/bookings/stripe-payment',{bookingId},{
+            headers : {
+                Authorization : `Bearer ${token}`
+            }
+           }
+          )
+          if(res.status === 200){
+            window.location.href = res.data.url
+          }else{
+            toast.error(res.data.message)
+          }
+         }catch(error){
+         toast.error(error.message)
+         }
+    }
+
+    useEffect(() => {
+       if(user) {
+        fetchUserBookings()
+       }
+    },[user])
+
   return (
     <div className='py-28 md:pb-35 md:pt-32 px-4 md:px-16 lg:px-24 xl:px-32'>
         <Title title="My Booking" subTitle="Easily manage your past, current, and upcoming hotel reservations in one place. Plan your trips seamlessly with just a few clicks" align="left"/>
@@ -55,7 +100,7 @@ const MyBookings = () => {
                     {booking.isPaid ? "Paid" : "Unpaid"}
                   </p>
                     </div>
-                    {!booking.isPaid && (<button className='px-4 py-1.5 mt-4 text-xs border border-gray-400 rounded-full hover:bg-gray-50 transition-all cursor-pointer'>
+                    {!booking.isPaid && (<button onClick={() => handlePayment(booking._id)} className='px-4 py-1.5 mt-4 text-xs border border-gray-400 rounded-full hover:bg-gray-50 transition-all cursor-pointer'>
                         Pay Now
                     </button>)}
                 </div>
