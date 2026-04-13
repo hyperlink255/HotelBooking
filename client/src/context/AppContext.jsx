@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { cities } from '../assets/assets';
 
 axios.defaults.baseURL = import.meta.env.VITE_BACKEND_URL;
+axios.defaults.withCredentials = true;
 
 export const AppContext = createContext(null)
 
@@ -29,7 +30,6 @@ export const AppProvider = ({children}) => {
          const res = await axios.get('/api/rooms')
          if(res.status === 200){
             setRooms(res.data.rooms)
-            console.log(res.data.rooms)
          }else{
           toast.error(res.data.message)
          }

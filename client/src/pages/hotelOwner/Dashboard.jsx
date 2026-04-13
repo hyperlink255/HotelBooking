@@ -8,7 +8,7 @@ const Dashboard = () => {
     const [dashboardData,setDashboardData] = useState({
       bookings : [],
       totalBookings : 0,
-      totalRenvenue : 0,
+      totalRevenue : 0,
     })
 
     const fetchDashboardData = async () => {
@@ -51,7 +51,7 @@ const Dashboard = () => {
          <img src={assets.totalRevenueIcon} alt="" className='max-sm:hidden h-10' />
          <div className='flex flex-col sm:ml-4 font-medium'>
               <p className='text-blue-500 text-lg'>Total Revenue</p>
-              <p className='text-neutral-400 text-base'>{currency} {dashboardData.totalRenvenue}</p>
+              <p className='text-neutral-400 text-base'>{currency} {dashboardData.totalRevenue}</p>
          </div>
          </div>
         </div>

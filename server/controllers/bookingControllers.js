@@ -44,7 +44,7 @@ export const createBooking = async (req,res) => {
        }
        const roomData = await Room.findById(room).populate("hotel");
        let totalPrice = roomData.pricePerNight;
-      const checkIn = new Date(checkInDate)
+       const checkIn = new Date(checkInDate)
        const checkOut = new Date(checkOutDate)
        const timeDiff = checkOut.getTime() - checkIn.getTime();
        const nights = Math.ceil(timeDiff / (1000 * 3600 * 24))
@@ -79,7 +79,6 @@ export const createBooking = async (req,res) => {
         <p>We look forward to welcoming you!</p>
         `
         }
-        console.log(mailOptions)
        await transporter.sendMail(mailOptions)
        res.status(200).json({success:true,message:"Booking created successfully",booking})
     }catch(error){
@@ -106,8 +105,8 @@ export const getHotelBooking = async (req,res) => {
         }
         const bookings = await Booking.find({hotel:hotel._id}).populate("room hotel user").sort({createdAt: - 1})
         const totalBookings = bookings.length;
-        const totalRenvenue = bookings.reduce((acc,booking) => acc + booking.totelPrice,0)
-        res.status(200).json({success:true,dashboardData:{totalBookings,totalRenvenue,bookings}})
+        const totalRevenue = bookings.reduce((acc,booking) => acc + booking.totalPrice,0)
+        res.status(200).json({success:true,dashboardData:{totalBookings,totalRevenue,bookings}})
     }catch(error){
         res.status(500).json({success:false,message:"Failed to fetch bookings"})
     }
