@@ -62,7 +62,7 @@ const Navbar = () => {
                     {
                         token ?
                         <>
-                        <p className="text-sm text-white ">{user.username}</p>
+                        <p className="text-sm text-white ">{user?.username}</p>
                         <img src={`http://localhost:5000/${user?.image}` || assets.userIcon} alt="user" className={`h-8 w-8 rounded-full ${isScrolled && 'invert'}`} />
                         <button onClick={() => {
                             setToken(null);
@@ -112,7 +112,7 @@ const Navbar = () => {
                     {
                         token ?
                         <>
-                        <p className="text-sm text-black text-center mb-2">{user.username}</p>
+                        <p className="text-sm text-black text-center mb-2">{user?.username}</p>
                         <img src={`http://localhost:5000/${user?.image}` || assets.userIcon} alt="user" className={`h-8 w-8 m-auto mb-2 rounded-full ${isScrolled && 'invert'}`} />
                         <button onClick={() => {
                             setToken(null);

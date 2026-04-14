@@ -5,84 +5,90 @@ import Room from "../models/roomModel.js";
 import stripe from "stripe";
 
 
-const checkAvailability = async ({checkInDate,checkOutDate,room}) => {
-    try{
+const checkRoomAvailability = async ({ checkInDate, checkOutDate, room }) => {
+    try {
+        const checkIn = new Date(checkInDate);
+        const checkOut = new Date(checkOutDate);
+
         const bookings = await Booking.find({
             room,
-            checkInDate:{$lte:checkOutDate},
-            checkOutDate:{$gte:checkInDate}
+            checkInDate: { $lt: checkOut },
+            checkOutDate: { $gt: checkIn }
         });
-        const isAvailable = bookings.length === 0;
-        return isAvailable
 
-    }catch(error){
-        console.error(error.message)
+        return bookings.length === 0;
+    } catch (error) {
+        console.error(error);
+        return false;
     }
-}
+};
 
 export const  checkAvailabilityAPI = async (req,res) => {
     try{
          const {room,checkInDate,checkOutDate} = req.body;
-         const isAvailable = await checkAvailability({checkInDate,checkOutDate,room})
-         res.status(200).json({success:true,isAvailable})
+         const isAvailable = await checkRoomAvailability({checkInDate,checkOutDate,room})
+         res.status(200).json({success:true,isAvailable })
     }catch(error){
         res.status(500).json({success:false,message:error.message})
     }
 }
 
-export const createBooking = async (req,res) => {
-    try{
-       const {checkInDate,checkOutDate,room,guests } =  req.body;
-       const user = req.user._id
-       const isAvailable = await checkAvailability({
-        checkInDate,
-        checkOutDate,
-        room
-       });
-       if(!isAvailable){
-        return res.status(401).json({success:false,message:"Room is not available"})
-       }
-       const roomData = await Room.findById(room).populate("hotel");
-       let totalPrice = roomData.pricePerNight;
-       const checkIn = new Date(checkInDate)
-       const checkOut = new Date(checkOutDate)
-       const timeDiff = checkOut.getTime() - checkIn.getTime();
-       const nights = Math.ceil(timeDiff / (1000 * 3600 * 24))
+export const createBooking = async (req, res) => {
+    try {
+        const { checkInDate, checkOutDate, room, guests } = req.body;
 
-       totalPrice *= nights
-       const booking = await Booking.create({
-        user,
-        room,
-        hotel:roomData.hotel._id,
-        guests: +guests,
-        checkInDate,
-        checkOutDate,
-        totalPrice
-       })
-       const mailOptions = {
-        from:process.env.SENDER_EMAIL,
-        to: req.user.email,
-        subject : "Hotel Booking Details",
-        html : `
-        <h2>Your Booking Details</h2>
-        <p>Dear ${req.user.username}</p>
-        <p>Thank you for booking with us. Here are your booking details:</p>
-        <ul>
-          <li><strong>Booking ID:</strong> ${booking._id}</li>
-          <li><strong>Hotel Name:</strong> ${roomData.hotel.name}</li>
-          <li><strong>Location:</strong> ${roomData.hotel.address}</li>
-          <li><strong>Date:</strong> ${booking.checkInDate.toDateString()}</li>
-          <li><strong>Booking Amount:</strong> ${process.env.CURRENCY || '$'} ${booking.totalPrice} / night</li>
-          <p>We look forward to welcoming you!</p>
-          <p>If you need to make any changes, feel free to contact us.</p>
-        </ul>
-        <p>We look forward to welcoming you!</p>
-        `
+        if (!req.user) {
+            return res.status(401).json({ message: "User not authenticated" });
         }
-       await transporter.sendMail(mailOptions)
-       res.status(200).json({success:true,message:"Booking created successfully",booking})
-    }catch(error){
-        res.status(500).json({success:false,message:"Failed to created booking"})
+
+        const isAvailable = await checkRoomAvailability({
+            checkInDate,
+            checkOutDate,
+            room
+        });
+        console.log(isAvailable);
+        
+
+        if (!isAvailable) {
+            return res.status(400).json({
+                success: false,
+                message: "Room is not available"
+            });
+        }
+
+        const roomData = await Room.findById(room).populate("hotel");
+
+        if (!roomData) {
+            return res.status(404).json({ message: "Room not found" });
+        }
+
+        const checkIn = new Date(checkInDate);
+        const checkOut = new Date(checkOutDate);
+
+        const nights = Math.ceil((checkOut - checkIn) / (1000 * 3600 * 24));
+
+        const booking = await Booking.create({
+            user: req.user._id,
+            room,
+            hotel: roomData.hotel._id,
+            guests,
+            checkInDate,
+            checkOutDate,
+            totalPrice: roomData.pricePerNight * nights
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "Booking created successfully",
+            booking
+        });
+
+    } catch (error) {
+        console.error(error); T
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
     }
 };
 

@@ -8,6 +8,7 @@ export const stripeWebhooks = async (req, res) => {
   let event;
 
   try {
+  
     event = stripeInstance.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
   } catch (error) {
     return res.status(401).send(`Webhook Error: ${error.message}`);

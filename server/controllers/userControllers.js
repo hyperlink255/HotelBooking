@@ -2,7 +2,7 @@ import User from '../models/userModel.js';
 import jwt from 'jsonwebtoken'
 
 function generateToken(user){
-return jwt.sign({_id:user._id}, process.env.JWT_SECRET, {expiresIn: '30d'});
+return jwt.sign({_id:user._id}, process.env.JWT_SECRET , {expiresIn: '30d'});
 }
 export const createUser = async (req,res) => {
     try{
