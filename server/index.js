@@ -18,7 +18,7 @@ const app = express()
 // ✅ CORS (FIXED)
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://car-rental-fvw6.vercel.app"
+  "https://hotel-booking-5zgj.vercel.app"
 ]
 
 app.use(cors({
